@@ -1,0 +1,110 @@
+{
+  "Society_Config": {
+    "primaryKey": "SocietyID",
+    "columns": ["SocietyID", "SocietyName", "Address", "City", "State", "PINCode", "Contact", "Email", "LogoFileID", "TimeZone", "CreatedAt", "UpdatedAt"]
+  },
+  "Buildings": {
+    "primaryKey": "BuildingID",
+    "columns": ["BuildingID", "BuildingName", "TotalFloors", "Status", "CreatedAt", "UpdatedAt"]
+  },
+  "Flats": {
+    "primaryKey": "FlatID",
+    "columns": ["FlatID", "BuildingID", "FlatNumber", "Floor", "FlatType", "OccupancyStatus", "Status", "CreatedAt", "UpdatedAt"]
+  },
+  "Owner_Profiles": {
+    "primaryKey": "OwnerID",
+    "columns": ["OwnerID", "FullName", "Mobile", "AlternateMobile", "Email", "Address", "IdentityDocumentReference", "Status", "CreatedAt", "UpdatedAt"]
+  },
+  "Flat_Owners": {
+    "primaryKey": "OwnershipID",
+    "columns": ["OwnershipID", "FlatID", "OwnerID", "OwnershipShare", "IsPrimaryOwner", "EffectiveFrom", "EffectiveTo", "TransferReference", "Status", "CreatedAt", "CreatedBy"]
+  },
+  "Ownership_Transfers": {
+    "primaryKey": "TransferID",
+    "columns": ["TransferID", "FlatID", "TransferDate", "TransferType", "PreviousOwnershipIDs", "NewOwnershipIDs", "TransferDocumentID", "Remarks", "ProcessedBy", "ProcessedAt", "Status"]
+  },
+  "Owner_Profile_History": {
+    "primaryKey": "HistoryID",
+    "columns": ["HistoryID", "OwnerID", "FieldName", "OldValue", "NewValue", "ChangedBy", "ChangedAt", "Remarks"]
+  },
+  "Occupancies": {
+    "primaryKey": "OccupancyID",
+    "columns": ["OccupancyID", "FlatID", "OccupancyType", "StartDate", "EndDate", "AgreementStartDate", "AgreementEndDate", "PrimaryResidentID", "Status", "CreatedAt", "UpdatedAt"]
+  },
+  "Residents": {
+    "primaryKey": "ResidentID",
+    "columns": ["ResidentID", "OccupancyID", "Name", "Mobile", "AlternateMobile", "Email", "Relationship", "IsPrimaryContact", "LoginEnabled", "Status", "CreatedAt", "UpdatedAt"]
+  },
+  "Occupancy_Documents": {
+    "primaryKey": "OccupancyDocumentID",
+    "columns": ["OccupancyDocumentID", "OccupancyID", "DocumentType", "DocumentID", "ValidFrom", "ValidTo", "UploadedBy", "UploadedAt"]
+  },
+  "Users": {
+    "primaryKey": "UserID",
+    "columns": ["UserID", "FirebaseUID", "Username", "Name", "Email", "Mobile", "Role", "ProfileType", "ProfileID", "FlatID", "OccupancyID", "Status", "PasswordHash", "CreatedAt", "UpdatedAt", "CreatedBy"]
+  },
+  "Committee_Members": {
+    "primaryKey": "CommitteeID",
+    "columns": ["CommitteeID", "UserID", "Name", "Designation", "Mobile", "Email", "TermStartDate", "TermEndDate", "Status"]
+  },
+  "Security_Guards": {
+    "primaryKey": "GuardID",
+    "columns": ["GuardID", "UserID", "Name", "Mobile", "EmployeeCode", "JoiningDate", "Shift", "Status"]
+  },
+  "Visitors": {
+    "primaryKey": "VisitorID",
+    "columns": ["VisitorID", "VisitorName", "Mobile", "Purpose", "VisitorType", "CreatedAt"]
+  },
+  "Visitor_Log": {
+    "primaryKey": "LogID",
+    "columns": ["LogID", "VisitorID", "FlatID", "EntryTime", "ExitTime", "GuardEntryID", "GuardExitID", "Status", "Remarks", "CreatedAt", "UpdatedAt"]
+  },
+  "Visitor_Call_Log": {
+    "primaryKey": "CallLogID",
+    "columns": ["CallLogID", "VisitorLogID", "FlatID", "TargetType", "TargetPersonID", "PhoneNumberSnapshot", "AttemptedBy", "AttemptedAt", "Remarks"]
+  },
+  "Vendors": {
+    "primaryKey": "VendorID",
+    "columns": ["VendorID", "VendorName", "ServiceCategory", "ContactPerson", "Mobile", "AlternateMobile", "Email", "Address", "GSTNumber", "Status", "CreatedAt", "UpdatedAt"]
+  },
+  "Vendor_History": {
+    "primaryKey": "HistoryID",
+    "columns": ["HistoryID", "VendorID", "WorkDate", "WorkDescription", "Amount", "Rating", "Remarks", "AttachmentID", "CreatedAt"]
+  },
+  "Maintenance": {
+    "primaryKey": "MaintenanceID",
+    "columns": ["MaintenanceID", "Category", "AssetName", "Location", "Frequency", "LastServiceDate", "NextDueDate", "VendorID", "Status", "Remarks", "CreatedAt", "UpdatedAt"]
+  },
+  "AMC_Records": {
+    "primaryKey": "AMC_ID",
+    "columns": ["AMC_ID", "VendorID", "Equipment", "StartDate", "EndDate", "ContractAmount", "RenewalStatus", "DocumentID", "Remarks", "CreatedAt"]
+  },
+  "Complaints": {
+    "primaryKey": "ComplaintID",
+    "columns": ["ComplaintID", "ResidentID", "FlatID", "Category", "Description", "Priority", "AssignedTo", "Status", "CreatedAt", "ClosedAt", "UpdatedAt"]
+  },
+  "Complaint_Updates": {
+    "primaryKey": "UpdateID",
+    "columns": ["UpdateID", "ComplaintID", "UpdatedBy", "UpdateDate", "Remarks", "AttachmentID"]
+  },
+  "Expenses": {
+    "primaryKey": "ExpenseID",
+    "columns": ["ExpenseID", "ExpenseDate", "Category", "VendorID", "Description", "Amount", "PaymentMode", "InvoiceID", "ApprovedBy", "CreatedAt"]
+  },
+  "Society_History": {
+    "primaryKey": "HistoryID",
+    "columns": ["HistoryID", "Date", "Category", "Title", "Description", "VendorID", "Amount", "DocumentID", "CreatedBy", "CreatedAt"]
+  },
+  "Documents": {
+    "primaryKey": "DocumentID",
+    "columns": ["DocumentID", "FileName", "FileType", "DriveFileID", "RelatedModule", "RelatedRecordID", "UploadedBy", "UploadedAt"]
+  },
+  "Audit_Log": {
+    "primaryKey": "AuditID",
+    "columns": ["AuditID", "Timestamp", "UserID", "Role", "Action", "Module", "RecordID", "Result", "Details"]
+  },
+  "System_Log": {
+    "primaryKey": "LogID",
+    "columns": ["LogID", "Timestamp", "Severity", "Module", "ErrorCode", "Message", "RequestID"]
+  }
+}

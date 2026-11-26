@@ -1,0 +1,36 @@
+{
+  "name": "society360",
+  "version": "1.0.0",
+  "description": "Society360 - Society Management and Security Gate System",
+  "main": "backend/local-server/server.js",
+  "scripts": {
+    "start": "node scripts/server-control.js start",
+    "stop": "node scripts/server-control.js stop",
+    "status": "node scripts/server-control.js status",
+    "server": "node backend/local-server/server.js",
+    "init-db": "node scripts/init-sheets.js",
+    "reset-db": "node scripts/reset-to-blank-db.js",
+    "audit": "node scripts/verify-all.js",
+    "test:phase1": "node test/phase1-tests.js",
+    "test:phase2": "node test/phase2-tests.js",
+    "test:phase3": "node test/phase3-tests.js",
+    "test:phase4": "node test/phase4-tests.js",
+    "test:phase5": "node test/phase5-tests.js",
+    "test:phase6": "node test/phase6-tests.js",
+    "test:phase7": "node test/phase7-tests.js",
+    "test:wings": "node test/wing-management-tests.js",
+    "test:flats": "node test/flat-management-tests.js",
+    "test:owners": "node test/owner-management-tests.js",
+    "test:vendors": "node test/vendor-management-tests.js",
+    "test:maintenance": "node test/maintenance-amc-management-tests.js",
+    "test:all": "node test/run-all-tests.js",
+    "test": "node test/run-all-tests.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {},
+  "author": "Society360 Team",
+  "license": "ISC"
+}

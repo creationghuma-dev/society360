@@ -1,0 +1,15 @@
+{
+  "SocietyID": "soc-001",
+  "SocietyName": "Greenwood Palms Co-operative Housing Society",
+  "Address": "Plot 42, Sector 19, Palm Beach Road",
+  "City": "Navi Mumbai",
+  "State": "Maharashtra",
+  "PINCode": "400705",
+  "Contact": "+91 98200 12345",
+  "Email": "admin@greenwoodpalms.org",
+  "LogoFileID": "",
+  "TimeZone": "Asia/Kolkata",
+  "DriveFolderID": "",
+  "BackupFolderID": "",
+  "Version": "1.0.0"
+}
