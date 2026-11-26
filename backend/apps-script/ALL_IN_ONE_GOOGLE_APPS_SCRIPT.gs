@@ -529,6 +529,97 @@ function routeAction(action, data, user) {
     case "getSocietyConfig":
       var configs = readAllRecords("Society_Config");
       return successResponse(configs.length > 0 ? configs[0] : null);
+    case "updateSocietyConfig":
+      if (user.Role !== "ADMIN") return errorResponse("Admin authorization required", "FORBIDDEN");
+      return successResponse(updateSocietyConfig(data, user.UserID), "Society configuration updated");
+    case "getBackups":
+      return successResponse(BackupService.listBackups());
+    case "createBackup":
+      if (user.Role !== "ADMIN") return errorResponse("Admin authorization required", "FORBIDDEN");
+      return successResponse(BackupService.createBackup(user), "Database backup created");
+    case "getAuditLogs":
+      return successResponse(readAllRecords("Audit_Log"));
+    case "getUsers":
+      return successResponse(readAllRecords("Users"));
+    case "createUser":
+      if (user.Role !== "ADMIN") return errorResponse("Admin authorization required", "FORBIDDEN");
+      var newUser = {
+        UserID: generateUUID("USR"),
+        FirebaseUID: "user_" + Utilities.getUuid().substring(0, 8),
+        Username: (data.Email || "").split("@")[0] || ("user_" + Utilities.getUuid().substring(0, 6)),
+        Name: data.Name,
+        Email: data.Email,
+        Mobile: data.Mobile,
+        Role: data.Role || "RESIDENT",
+        ProfileType: data.Role || "RESIDENT",
+        ProfileID: "",
+        FlatID: data.FlatID || "",
+        OccupancyID: "",
+        Status: "ACTIVE"
+      };
+      return successResponse(insertRecord("Users", newUser, user.UserID), "User account provisioned");
+    case "deactivateUser":
+      if (user.Role !== "ADMIN") return errorResponse("Admin authorization required", "FORBIDDEN");
+      return successResponse(updateRecord("Users", data.userId, { Status: "INACTIVE" }, user.UserID), "User deactivated");
+    case "getExpenses":
+      return successResponse(readAllRecords("Expenses"));
+    case "createExpense":
+      if (user.Role !== "ADMIN") return errorResponse("Admin authorization required", "FORBIDDEN");
+      var newExp = {
+        ExpenseID: generateUUID("EXP"),
+        ExpenseDate: data.ExpenseDate || new Date().toISOString().split("T")[0],
+        Category: data.Category || "Other",
+        VendorID: data.VendorID || "",
+        Description: data.Description,
+        Amount: Number(data.Amount) || 0,
+        PaymentMode: data.PaymentMode || "NEFT",
+        InvoiceID: "",
+        ApprovedBy: user.UserID
+      };
+      return successResponse(insertRecord("Expenses", newExp, user.UserID), "Expense recorded");
+    case "getExpenseSummary":
+      return successResponse(getExpenseSummaryForCommittee());
+    case "getHistory":
+      return successResponse(readAllRecords("Society_History"));
+    case "createHistory":
+      if (user.Role !== "ADMIN") return errorResponse("Admin authorization required", "FORBIDDEN");
+      var newHist = {
+        HistoryID: generateUUID("SHIST"),
+        Date: data.Date || new Date().toISOString().split("T")[0],
+        Category: data.Category || "General",
+        Title: data.Title,
+        Description: data.Description || "",
+        VendorID: "",
+        Amount: Number(data.Amount) || 0,
+        DocumentID: "",
+        CreatedBy: user.UserID
+      };
+      return successResponse(insertRecord("Society_History", newHist, user.UserID), "Society milestone saved");
+    case "getComplaints":
+      return successResponse(getComplaintsForUser(user.Role, user.FlatID));
+    case "createComplaint":
+      var newC = {
+        ComplaintID: generateUUID("CMP"),
+        ResidentID: user.UserID,
+        FlatID: data.FlatID || user.FlatID || "",
+        Category: data.Category || "Maintenance",
+        Description: data.Description,
+        Priority: data.Priority || "MEDIUM",
+        AssignedTo: "",
+        Status: "OPEN"
+      };
+      return successResponse(insertRecord("Complaints", newC, user.UserID), "Complaint ticket submitted");
+    case "getGateToday":
+      var todayStr = new Date().toISOString().split("T")[0];
+      var logs = readAllRecords("Visitor_Log");
+      return successResponse(logs.filter(function(l) { return l.EntryTime && l.EntryTime.indexOf(todayStr) === 0; }));
+    case "getGateInside":
+      var insideLogs = readAllRecords("Visitor_Log");
+      return successResponse(insideLogs.filter(function(l) { return l.Status === "INSIDE"; }));
+    case "gateEntry":
+      return successResponse(checkInVisitor(data.VisitorName, data.Mobile, data.Purpose, data.VisitorType, data.FlatID, data.Remarks, user.UserID), "Visitor checked in");
+    case "gateExit":
+      return successResponse(checkOutVisitor(data.logId, user.UserID), "Visitor checked out");
     case "getDashboardSummary":
       return successResponse(getDashboardSummaryData());
     default:
@@ -565,6 +656,32 @@ function getDashboardSummaryData() {
     scheduledMaintenance: scheduledMaintenance,
     recentVisitors: visitors.slice(-10).reverse()
   };
+}
+
+function updateSocietyConfig(data, adminUserId) {
+  var ss = getDbSpreadsheet();
+  var sheet = ss.getSheetByName("Society_Config");
+  if (!sheet) throw new Error("Worksheet not found: Society_Config");
+
+  var configs = readAllRecords("Society_Config");
+  var socId = (configs.length > 0 && configs[0].SocietyID) ? configs[0].SocietyID : "soc_master_001";
+
+  var updatePayload = {
+    SocietyName: data.SocietyName !== undefined ? String(data.SocietyName).trim() : (configs[0] ? configs[0].SocietyName : ""),
+    Address: data.Address !== undefined ? String(data.Address).trim() : (configs[0] ? configs[0].Address : ""),
+    City: data.City !== undefined ? String(data.City).trim() : (configs[0] ? configs[0].City : ""),
+    State: data.State !== undefined ? String(data.State).trim() : (configs[0] ? configs[0].State : ""),
+    PINCode: data.PINCode !== undefined ? String(data.PINCode).trim() : (configs[0] ? configs[0].PINCode : ""),
+    Contact: data.Contact !== undefined ? String(data.Contact).trim() : (configs[0] ? configs[0].Contact : ""),
+    Email: data.Email !== undefined ? String(data.Email).trim() : (configs[0] ? configs[0].Email : ""),
+    TimeZone: data.TimeZone !== undefined ? String(data.TimeZone).trim() : (configs[0] ? configs[0].TimeZone : "Asia/Kolkata")
+  };
+
+  if (configs.length === 0) {
+    updatePayload.SocietyID = socId;
+    return insertRecord("Society_Config", updatePayload, adminUserId);
+  }
+  return updateRecord("Society_Config", socId, updatePayload, adminUserId);
 }
 
 function verifyToken(token) {
