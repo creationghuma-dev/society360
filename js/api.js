@@ -102,15 +102,30 @@ const ApiService = {
     } else if (endpoint === '/api/society/dashboard') {
       action = 'getDashboardSummary';
     } else if (endpoint === '/api/society/config') {
-      action = 'getSocietyConfig';
+      action = (method === 'PUT' || method === 'POST') ? 'updateSocietyConfig' : 'getSocietyConfig';
+    } else if (endpoint === '/api/backup') {
+      action = method === 'POST' ? 'createBackup' : 'getBackups';
+    } else if (endpoint.startsWith('/api/backup/restore/')) {
+      action = 'restoreBackup';
+      data.backupId = endpoint.split('/')[4];
     } else if (endpoint === '/api/buildings') {
       action = method === 'POST' ? 'createBuilding' : 'getBuildings';
     } else if (endpoint.startsWith('/api/buildings/')) {
-      const id = endpoint.split('/')[3];
+      const id = endpoint.split('/')[3].split('?')[0];
       action = method === 'DELETE' ? 'deleteBuilding' : 'updateBuilding';
       data.id = id;
+      if (endpoint.includes('removeFlats=true')) data.removeFlats = true;
     } else if (endpoint === '/api/flats') {
       action = method === 'POST' ? 'createFlat' : 'getFlats';
+    } else if (endpoint.match(/\/api\/flats\/([^\/]+)\/details/)) {
+      action = 'getFlatDetails';
+      data.flatId = endpoint.match(/\/api\/flats\/([^\/]+)\/details/)[1];
+    } else if (endpoint.match(/\/api\/flats\/([^\/]+)\/ownership\/transfer/)) {
+      action = 'transferOwnership';
+      data.flatId = endpoint.match(/\/api\/flats\/([^\/]+)\/ownership\/transfer/)[1];
+    } else if (endpoint.match(/\/api\/flats\/([^\/]+)\/ownership/)) {
+      action = 'getFlatOwnership';
+      data.flatId = endpoint.match(/\/api\/flats\/([^\/]+)\/ownership/)[1];
     } else if (endpoint.startsWith('/api/flats/')) {
       const id = endpoint.split('/')[3];
       action = method === 'DELETE' ? 'deleteFlat' : 'updateFlat';
@@ -127,22 +142,54 @@ const ApiService = {
       data.id = id;
     } else if (endpoint === '/api/vendors') {
       action = method === 'POST' ? 'createVendor' : 'getVendors';
+    } else if (endpoint.match(/\/api\/vendors\/([^\/]+)\/history/)) {
+      action = 'logVendorHistory';
+      data.vendorId = endpoint.match(/\/api\/vendors\/([^\/]+)\/history/)[1];
     } else if (endpoint.startsWith('/api/vendors/')) {
       const id = endpoint.split('/')[3];
       action = method === 'DELETE' ? 'deleteVendor' : 'updateVendor';
       data.id = id;
     } else if (endpoint === '/api/maintenance') {
-      action = 'getMaintenance';
+      action = method === 'POST' ? 'createMaintenance' : 'getMaintenance';
+    } else if (endpoint.match(/\/api\/maintenance\/([^\/]+)\/complete/)) {
+      action = 'completeMaintenance';
+      data.maintenanceId = endpoint.match(/\/api\/maintenance\/([^\/]+)\/complete/)[1];
     } else if (endpoint.startsWith('/api/maintenance/')) {
       const id = endpoint.split('/')[3];
       action = method === 'DELETE' ? 'deleteMaintenance' : 'updateMaintenance';
       data.id = id;
     } else if (endpoint === '/api/amc') {
-      action = 'getAMC';
+      action = method === 'POST' ? 'createAMC' : 'getAMC';
     } else if (endpoint.startsWith('/api/amc/')) {
       const id = endpoint.split('/')[3];
       action = method === 'DELETE' ? 'deleteAMC' : 'updateAMC';
       data.id = id;
+    } else if (endpoint === '/api/complaints') {
+      action = method === 'POST' ? 'createComplaint' : 'getComplaints';
+    } else if (endpoint === '/api/expenses') {
+      action = method === 'POST' ? 'createExpense' : 'getExpenses';
+    } else if (endpoint === '/api/expenses/summary') {
+      action = 'getExpenseSummary';
+    } else if (endpoint === '/api/history') {
+      action = method === 'POST' ? 'createHistory' : 'getHistory';
+    } else if (endpoint === '/api/audit/logs') {
+      action = 'getAuditLogs';
+    } else if (endpoint === '/api/users') {
+      action = method === 'POST' ? 'createUser' : 'getUsers';
+    } else if (endpoint.match(/\/api\/users\/([^\/]+)\/deactivate/)) {
+      action = 'deactivateUser';
+      data.userId = endpoint.match(/\/api\/users\/([^\/]+)\/deactivate/)[1];
+    } else if (endpoint === '/api/gate/today') {
+      action = 'getGateToday';
+    } else if (endpoint === '/api/gate/inside') {
+      action = 'getGateInside';
+    } else if (endpoint.startsWith('/api/gate/search')) {
+      action = 'searchGate';
+    } else if (endpoint === '/api/gate/entry') {
+      action = 'gateEntry';
+    } else if (endpoint.startsWith('/api/gate/exit/')) {
+      action = 'gateExit';
+      data.logId = endpoint.split('/')[4];
     } else {
       action = endpoint.replace('/api/', '').replace(/\//g, '_');
     }

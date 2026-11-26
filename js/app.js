@@ -3283,6 +3283,10 @@ const App = {
     if (res.success) {
       Components.showToast('Configuration updated', 'success');
       await this.loadSocietyConfig();
+      const container = document.getElementById('view-container');
+      if (container && this.activeView === 'settings') {
+        await this.renderSettingsView(container);
+      }
     } else {
       Components.showToast(res.message || 'Update failed', 'error');
     }
