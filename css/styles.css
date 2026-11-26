@@ -1,0 +1,127 @@
+/* Society360 - Modern Responsive Theme */
+:root {
+  --s360-primary: #1e40af;
+  --s360-primary-hover: #1d4ed8;
+  --s360-accent: #3b82f6;
+  --s360-dark: #0f172a;
+  --s360-light: #f8fafc;
+  --s360-card-bg: #ffffff;
+  --s360-border: #e2e8f0;
+  --s360-text-main: #1e293b;
+  --s360-text-muted: #64748b;
+  --s360-success: #10b981;
+  --s360-warning: #f59e0b;
+  --s360-danger: #ef4444;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f1f5f9;
+  color: var(--s360-text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navbar */
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.brand-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-left: 6px;
+}
+
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.status-online {
+  background-color: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+.status-offline {
+  background-color: #ef4444;
+}
+
+/* Sidebar / Role Navigation */
+.nav-pills .nav-link {
+  color: var(--s360-text-main);
+  font-weight: 500;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: all 0.15s ease-in-out;
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--s360-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(30, 64, 175, 0.25);
+}
+
+.nav-pills .nav-link:hover:not(.active) {
+  background-color: #e2e8f0;
+}
+
+/* Cards */
+.s360-card {
+  background: #ffffff;
+  border: 1px solid var(--s360-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s ease;
+}
+
+.s360-card:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+}
+
+.stat-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+/* Role Badge */
+.role-badge-ADMIN { background-color: #1e40af; color: #fff; }
+.role-badge-GUARD { background-color: #0d9488; color: #fff; }
+.role-badge-COMMITTEE { background-color: #7c3aed; color: #fff; }
+.role-badge-RESIDENT { background-color: #0284c7; color: #fff; }
+
+/* Mobile Touch Targets */
+.btn-gate-touch {
+  padding: 12px 20px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+/* Footer */
+footer {
+  margin-top: auto;
+  border-top: 1px solid var(--s360-border);
+  background: #ffffff;
+}
+
+/* Toast Container */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
