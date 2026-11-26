@@ -24,7 +24,10 @@ var BackupService = {
    */
   createBackup: function(optUser) {
     var user = optUser || { UserID: 'SYSTEM', Name: 'Daily Cron Trigger', Role: 'ADMIN' };
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = typeof getDbSpreadsheet === 'function' ? getDbSpreadsheet() : SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) {
+      throw new Error("Master database spreadsheet could not be opened");
+    }
     var fileId = ss.getId();
     var originalFile = DriveApp.getFileById(fileId);
     var backupFolder = this.getOrCreateBackupFolder();
@@ -100,10 +103,15 @@ var BackupService = {
       var file = files.next();
       if (file.getName().indexOf('SOCIETY360_BACKUP_') === 0) {
         list.push({
+          BackupID: file.getName(),
+          FileName: file.getName(),
           fileId: file.getId(),
           name: file.getName(),
           sizeBytes: file.getSize(),
-          dateCreated: file.getDateCreated().toISOString()
+          FileSize: Math.round(file.getSize() / 1024) + ' KB',
+          dateCreated: file.getDateCreated().toISOString(),
+          CreatedAt: file.getDateCreated().toISOString(),
+          url: file.getUrl()
         });
       }
     }

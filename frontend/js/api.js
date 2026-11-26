@@ -101,6 +101,10 @@ const ApiService = {
       action = 'health';
     } else if (endpoint === '/api/society/dashboard') {
       action = 'getDashboardSummary';
+    } else if (endpoint.startsWith('/api/reports/charts')) {
+      action = 'getReportsCharts';
+    } else if (endpoint.startsWith('/api/occupancies/expiring')) {
+      action = 'getExpiringOccupancies';
     } else if (endpoint === '/api/society/config') {
       action = (method === 'PUT' || method === 'POST') ? 'updateSocietyConfig' : 'getSocietyConfig';
     } else if (endpoint === '/api/backup') {

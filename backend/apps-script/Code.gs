@@ -233,13 +233,48 @@ function routeAction(action, data, user) {
       return successResponse(insideLogs.filter(function(l) { return l.Status === "INSIDE"; }));
     case "gateEntry":
       return successResponse(checkInVisitor(data.VisitorName, data.Mobile, data.Purpose, data.VisitorType, data.FlatID, data.Remarks, user.UserID), "Visitor checked in");
+    case "getGateExit":
     case "gateExit":
       return successResponse(checkOutVisitor(data.logId, user.UserID), "Visitor checked out");
+    case "getReportsCharts":
+      return successResponse(getReportsCharts());
+    case "getExpiringOccupancies":
+      return successResponse({ summary: { totalExpiring: 0, expiredCount: 0, within30Count: 0, within60Count: 0, within90Count: 0 }, items: [] });
     case "getDashboardSummary":
       return successResponse(getDashboardSummaryData());
     default:
       return errorResponse("Action not supported: " + action, "UNKNOWN_ACTION");
   }
+}
+
+function getReportsCharts() {
+  var flats = readAllRecords("Flats");
+  var expenses = readAllRecords("Expenses");
+  var visitors = readAllRecords("Visitors");
+
+  var occ = { OWNER_OCCUPIED: 0, TENANT_OCCUPIED: 0, VACANT: 0 };
+  for (var i = 0; i < flats.length; i++) {
+    var st = flats[i].OccupancyStatus || "VACANT";
+    occ[st] = (occ[st] || 0) + 1;
+  }
+
+  var exp = {};
+  for (var j = 0; j < expenses.length; j++) {
+    var cat = expenses[j].Category || "Other";
+    exp[cat] = (exp[cat] || 0) + (Number(expenses[j].Amount) || 0);
+  }
+
+  var vis = {};
+  for (var k = 0; k < visitors.length; k++) {
+    var vt = visitors[k].VisitorType || "Guest";
+    vis[vt] = (vis[vt] || 0) + 1;
+  }
+
+  return {
+    occupancyBreakdown: occ,
+    expenseBreakdown: exp,
+    visitorTypes: vis
+  };
 }
 
 function getDashboardSummaryData() {

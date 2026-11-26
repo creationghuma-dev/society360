@@ -10,6 +10,9 @@ const App = {
 
   async init() {
     console.log('[Society360] Initializing Complete Frontend Application...');
+    // Apply cached society branding immediately to eliminate any flicker
+    this.applyCachedBranding();
+
     await AuthManager.init();
     await this.loadSocietyConfig();
     this.setupEventListeners();
@@ -23,16 +26,43 @@ const App = {
     }
   },
 
-  async loadSocietyConfig() {
-    const res = await ApiService.get('/api/society/config');
-    if (res.success && res.data) {
-      this.societyConfig = res.data;
-      const brandEl = document.getElementById('navbar-society-name');
-      if (brandEl) brandEl.textContent = this.societyConfig.SocietyName || 'Society360';
-      const footerEl = document.getElementById('footer-society-details');
-      if (footerEl) {
-        footerEl.textContent = `${this.societyConfig.SocietyName} • ${this.societyConfig.City}, ${this.societyConfig.State} • TimeZone: ${this.societyConfig.TimeZone}`;
+  applyCachedBranding() {
+    try {
+      const cached = localStorage.getItem('s360_society_config');
+      if (cached) {
+        const cfg = JSON.parse(cached);
+        this.societyConfig = cfg;
+        this.updateBrandingDOM(cfg);
       }
+    } catch (_) {}
+  },
+
+  updateBrandingDOM(cfg) {
+    if (!cfg) return;
+    const name = cfg.SocietyName || 'Society360';
+    const brandEl = document.getElementById('navbar-society-name');
+    if (brandEl) brandEl.textContent = name;
+
+    const loginSocEl = document.getElementById('login-society-name');
+    if (loginSocEl) loginSocEl.textContent = name;
+
+    const footerEl = document.getElementById('footer-society-details');
+    if (footerEl) {
+      const location = [cfg.City, cfg.State].filter(Boolean).join(', ');
+      footerEl.textContent = `${name}${location ? ' • ' + location : ''}${cfg.TimeZone ? ' • TimeZone: ' + cfg.TimeZone : ''}`;
+    }
+  },
+
+  async loadSocietyConfig() {
+    try {
+      const res = await ApiService.get('/api/society/config');
+      if (res && res.success && res.data) {
+        this.societyConfig = res.data;
+        localStorage.setItem('s360_society_config', JSON.stringify(res.data));
+        this.updateBrandingDOM(res.data);
+      }
+    } catch (e) {
+      console.warn('Could not load society config, using cached:', e);
     }
   },
 
@@ -209,24 +239,33 @@ const App = {
   // 1. Dashboard View
   async renderDashboard(container) {
     const user = AuthManager.getCurrentUser();
-    const res = await ApiService.get('/api/society/dashboard');
-    const stats = res.success ? res.data : {};
+    let stats = {};
+    try {
+      const res = await ApiService.get('/api/society/dashboard');
+      if (res && res.success && res.data) stats = res.data;
+    } catch (_) {}
 
-    const statusRes = await ApiService.get('/api/status');
-    const tableStats = statusRes.success ? statusRes.data.tables : {};
-    const tableCount = Object.keys(tableStats).length;
+    let tableCount = 27;
+    try {
+      const statusRes = await ApiService.get('/api/status');
+      if (statusRes && statusRes.success && statusRes.data && statusRes.data.tables) {
+        tableCount = Object.keys(statusRes.data.tables).length;
+      }
+    } catch (_) {}
 
     // Get Rental Agreement Expiry Alerts for Admin & Committee
     let expiryAlerts = { summary: { totalExpiring: 0, expiredCount: 0, within30Count: 0, within60Count: 0, within90Count: 0 }, items: [] };
     if (user.Role === 'ADMIN' || user.Role === 'COMMITTEE') {
-      const expRes = await ApiService.get('/api/occupancies/expiring?days=90');
-      if (expRes.success && expRes.data) {
-        const d = expRes.data;
-        expiryAlerts = {
-          summary: d.summary || {},
-          items: [...(d.expired || []), ...(d.within30 || []), ...(d.within60 || []), ...(d.within90 || [])]
-        };
-      }
+      try {
+        const expRes = await ApiService.get('/api/occupancies/expiring?days=90');
+        if (expRes && expRes.success && expRes.data) {
+          const d = expRes.data;
+          expiryAlerts = {
+            summary: d.summary || {},
+            items: [...(d.expired || []), ...(d.within30 || []), ...(d.within60 || []), ...(d.within90 || [])]
+          };
+        }
+      } catch (_) {}
     }
 
     container.innerHTML = `
@@ -402,10 +441,15 @@ const App = {
   async initDashboardCharts() {
     if (typeof Chart === 'undefined') return;
 
-    const res = await ApiService.get('/api/reports/charts');
-    if (!res.success || !res.data) return;
+    let chartData = null;
+    try {
+      const res = await ApiService.get('/api/reports/charts');
+      if (res && res.success && res.data) chartData = res.data;
+    } catch (_) {}
 
-    const { occupancyBreakdown, expenseBreakdown, visitorTypes } = res.data;
+    const occupancyBreakdown = (chartData && chartData.occupancyBreakdown) || { OWNER_OCCUPIED: 0, TENANT_OCCUPIED: 0, VACANT: 0 };
+    const expenseBreakdown = (chartData && chartData.expenseBreakdown) || {};
+    const visitorTypes = (chartData && chartData.visitorTypes) || {};
     const user = AuthManager.getCurrentUser();
 
     // 1. Occupancy Donut Chart

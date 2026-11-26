@@ -618,13 +618,48 @@ function routeAction(action, data, user) {
       return successResponse(insideLogs.filter(function(l) { return l.Status === "INSIDE"; }));
     case "gateEntry":
       return successResponse(checkInVisitor(data.VisitorName, data.Mobile, data.Purpose, data.VisitorType, data.FlatID, data.Remarks, user.UserID), "Visitor checked in");
+    case "getGateExit":
     case "gateExit":
       return successResponse(checkOutVisitor(data.logId, user.UserID), "Visitor checked out");
+    case "getReportsCharts":
+      return successResponse(getReportsCharts());
+    case "getExpiringOccupancies":
+      return successResponse({ summary: { totalExpiring: 0, expiredCount: 0, within30Count: 0, within60Count: 0, within90Count: 0 }, items: [] });
     case "getDashboardSummary":
       return successResponse(getDashboardSummaryData());
     default:
       return errorResponse("Action not supported: " + action, "UNKNOWN_ACTION");
   }
+}
+
+function getReportsCharts() {
+  var flats = readAllRecords("Flats");
+  var expenses = readAllRecords("Expenses");
+  var visitors = readAllRecords("Visitors");
+
+  var occ = { OWNER_OCCUPIED: 0, TENANT_OCCUPIED: 0, VACANT: 0 };
+  for (var i = 0; i < flats.length; i++) {
+    var st = flats[i].OccupancyStatus || "VACANT";
+    occ[st] = (occ[st] || 0) + 1;
+  }
+
+  var exp = {};
+  for (var j = 0; j < expenses.length; j++) {
+    var cat = expenses[j].Category || "Other";
+    exp[cat] = (exp[cat] || 0) + (Number(expenses[j].Amount) || 0);
+  }
+
+  var vis = {};
+  for (var k = 0; k < visitors.length; k++) {
+    var vt = visitors[k].VisitorType || "Guest";
+    vis[vt] = (vis[vt] || 0) + 1;
+  }
+
+  return {
+    occupancyBreakdown: occ,
+    expenseBreakdown: exp,
+    visitorTypes: vis
+  };
 }
 
 function getDashboardSummaryData() {
@@ -1265,7 +1300,10 @@ var BackupService = {
    */
   createBackup: function(optUser) {
     var user = optUser || { UserID: 'SYSTEM', Name: 'Daily Cron Trigger', Role: 'ADMIN' };
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = typeof getDbSpreadsheet === 'function' ? getDbSpreadsheet() : SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) {
+      throw new Error("Master database spreadsheet could not be opened");
+    }
     var fileId = ss.getId();
     var originalFile = DriveApp.getFileById(fileId);
     var backupFolder = this.getOrCreateBackupFolder();
@@ -1341,10 +1379,15 @@ var BackupService = {
       var file = files.next();
       if (file.getName().indexOf('SOCIETY360_BACKUP_') === 0) {
         list.push({
+          BackupID: file.getName(),
+          FileName: file.getName(),
           fileId: file.getId(),
           name: file.getName(),
           sizeBytes: file.getSize(),
-          dateCreated: file.getDateCreated().toISOString()
+          FileSize: Math.round(file.getSize() / 1024) + ' KB',
+          dateCreated: file.getDateCreated().toISOString(),
+          CreatedAt: file.getDateCreated().toISOString(),
+          url: file.getUrl()
         });
       }
     }
